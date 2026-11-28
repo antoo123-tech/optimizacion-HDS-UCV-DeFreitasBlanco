@@ -54,6 +54,11 @@ f2_n = salida["f2_n"]
 a1, a2 = salida["a1"], salida["a2"]
 b1, b2 = salida["b1"], salida["b2"]
 
+
+def fmt_s_out(val):
+    return f"{val:.2e}" if 0 < abs(val) < 0.001 else f"{val:.4f}"
+
+
 if len(pareto) >= 2:
     st.subheader("Resultados del Knee Point")
     c1, c2, c3, c4 = st.columns(4)
@@ -100,13 +105,14 @@ if len(pareto) >= 2:
         {"Rol": "Knee point (compromiso)", "p": knee},
         {"Rol": "Extremo menor conversión factible", "p": pareto[-1]},
     ]
+
     tabla_pareto = [
         {
             "Rol": item["Rol"],
             "T_in (K)": round(item["p"]["T_in"], 2),
             "epsilon": round(item["p"]["epsilon"], 3),
             "X_S": round(item["p"]["X_S"], 4),
-            "S_out (ppm)": round(item["p"]["S_out"], 3),
+            "S_out (ppm)": fmt_s_out(item["p"]["S_out"]),
             "Q_horno (kJ/h)": round(item["p"]["Q_kJh"], 1),
             "Q_horno (kW)": round(item["p"]["Q_kW"], 2),
         }
