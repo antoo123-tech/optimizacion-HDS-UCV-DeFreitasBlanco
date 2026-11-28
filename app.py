@@ -12,6 +12,7 @@ from main import (
     resolver_optimizacion_hds,
 )
 
+
 st.set_page_config(page_title="Optimización HDS", layout="wide")
 st.title("Optimización Multiobjetivo de una Unidad HDS")
 st.caption("Creado por Jose De Freitas y Crisbely Blanco")
