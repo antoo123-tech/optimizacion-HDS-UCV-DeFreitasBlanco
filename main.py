@@ -8,20 +8,24 @@ def calcular_k0(Ea, tau, R=8.314, T_ref=600.0, X_ref=0.985):
     k0 = num / den
     return k0
 
+
 # Cálculo de k(T_in)
 def calcular_k(T_in, k0, Ea, R=8.314):
     k = k0 * np.exp(-Ea / (R * T_in))
     return k
+
 
 # Cálculo de la conversión X_S
 def calcular_conversion(k, tau):
     X_S = 1 - np.exp(-k * tau)
     return X_S
 
+
 # Azufre a la salida S_out
 def calcular_azufre_salida(S_in, X_S):
     S_out = S_in * (1 - X_S)
     return S_out
+
 
 # Temperatura del efluente
 def calcular_t_efluente(T_in, X_S, delta_T_max=15.0):
@@ -29,10 +33,12 @@ def calcular_t_efluente(T_in, X_S, delta_T_max=15.0):
     T_efluente = T_in + delta_T
     return T_efluente
 
+
 # Temperatura del intercambiador
 def calcular_t_intercambiador(T_efluente, epsilon, T_alim=300.0):
     T_intercambiador = T_alim + epsilon * (T_efluente - T_alim)
     return T_intercambiador
+
 
 # Balance de energía del horno (devuelve kJ/h y kW)
 def calcular_q_horno(m_dot, Cp, T_in, T_intercambiador):
@@ -40,7 +46,8 @@ def calcular_q_horno(m_dot, Cp, T_in, T_intercambiador):
     Q_kW = Q_kJh / 3600.0
     return Q_kJh, Q_kW
 
-#SANITY CHECKS:
+
+# SANITY CHECKS:
 parametros_base = {
     "m_dot": 100000.0,
     "S_in": 500.0,
@@ -50,6 +57,7 @@ parametros_base = {
     "tau": 0.5,
     "T_alim": 300.0,
 }
+
 
 def evaluar_punto(T_in, epsilon, params=parametros_base):
     k0 = calcular_k0(params["Ea"], params["tau"], params["R"])
@@ -334,4 +342,5 @@ if __name__ == "__main__":
         print(
             f"S_in = {s_in_prueba:.0f} ppm -> S_out en knee: {res_s['S_out']:.3f} ppm | "
             f"Factible: {res_s['factible']}"
-        )
+            )
+    
