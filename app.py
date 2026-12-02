@@ -9,6 +9,7 @@ from main import (
     calcular_t_efluente,
     calcular_t_intercambiador,
     calcular_q_horno,
+    evaluar_punto,
     resolver_optimizacion_hds,
 )
 
@@ -45,6 +46,35 @@ params_app = {
     "T_alim": T_alim,
 }
 
+
+def fmt_s_out(val):
+    return f"{val:.2e}" if 0 < abs(val) < 0.001 else f"{val:.4f}"
+
+
+# --- Sanity Checks ---
+st.subheader("Sanity Checks del modelo físico")
+casos_sc = [
+    ("SC1: Alta T y alta eficiencia", 650.0, 0.90),
+    ("SC2: Baja T y eficiencia media", 550.0, 0.75),
+    ("SC3: Eficiencia cercana a 1", 600.0, 0.999999),
+]
+tabla_sc = []
+for nombre_sc, t_sc, eps_sc in casos_sc:
+    res_sc = evaluar_punto(t_sc, eps_sc, params_app)
+    tabla_sc.append({
+        "Caso": nombre_sc,
+        "T_in (K)": round(res_sc["T_in"], 2),
+        "epsilon": round(res_sc["epsilon"], 6),
+        "X_S": round(res_sc["X_S"], 4),
+        "S_out (ppm)": fmt_s_out(res_sc["S_out"]),
+        "Factible (<=10 ppm)": res_sc["factible"],
+        "T_efluente (K)": round(res_sc["T_efluente"], 2),
+        "T_intercambiador (K)": round(res_sc["T_intercambiador"], 2),
+        "Q_horno (kJ/h)": round(res_sc["Q_kJh"], 1),
+        "Q_horno (kW)": round(res_sc["Q_kW"], 2),
+    })
+st.table(tabla_sc)
+
 salida = resolver_optimizacion_hds(T_min, T_max, eps_min, eps_max, n_grid, params_app)
 resultados = salida["resultados"]
 factibles = salida["factibles"]
@@ -54,11 +84,6 @@ f1_n = salida["f1_n"]
 f2_n = salida["f2_n"]
 a1, a2 = salida["a1"], salida["a2"]
 b1, b2 = salida["b1"], salida["b2"]
-
-
-def fmt_s_out(val):
-    return f"{val:.2e}" if 0 < abs(val) < 0.001 else f"{val:.4f}"
-
 
 if len(pareto) >= 2:
     st.subheader("Resultados del Knee Point")
@@ -197,3 +222,4 @@ if len(pareto) >= 2:
 
 else:
     st.warning("No hay suficientes puntos factibles para formar una frontera de Pareto con estos parámetros.")
+    
